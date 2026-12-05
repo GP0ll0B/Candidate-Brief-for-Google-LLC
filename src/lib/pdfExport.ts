@@ -446,7 +446,7 @@ export async function exportExecutiveDossierPdf(
     doc.setTextColor(95, 99, 104);
     doc.text(
       pdfSafe(
-        `${profile.candidateName} · github.com/GP0ll0B/GPH-Executive-Dossier · Prepared for ${profile.targetCompany}`
+        `${profile.candidateName} · github.com/GP0ll0B/Candidate-Brief-for-Google-LLC · Prepared for ${profile.targetCompany}`
       ),
       margin,
       pageHeight - 17

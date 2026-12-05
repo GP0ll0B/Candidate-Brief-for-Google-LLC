@@ -54,8 +54,8 @@ interface GitHubWebpagePanelProps {
   onInspectCode: (label: string) => void;
 }
 
-const STORAGE_KEY_TARGET = 'gph_github_target_v1';
-const STORAGE_KEY_PAGES = 'gph_github_pages_url_v1';
+const STORAGE_KEY_TARGET = 'gph_github_target_v2';
+const STORAGE_KEY_PAGES = 'gph_github_pages_url_v2';
 
 const OWNER_RE = /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,38})$/;
 const REPO_RE = /^[a-zA-Z0-9._-]{1,100}$/;

@@ -13,9 +13,9 @@ export type CandidateDecision = 'none' | 'shortlisted' | 'references' | 'rejecte
 
 const ASSET_BASE = import.meta.env.BASE_URL || '/';
 
-export const GITHUB_TARGET = 'GP0ll0B/GPH-Executive-Dossier';
-export const GITHUB_REPO_URL = 'https://github.com/GP0ll0B/GPH-Executive-Dossier';
-export const GITHUB_PAGES_URL = 'https://gp0ll0b.github.io/GPH-Executive-Dossier/';
+export const GITHUB_TARGET = 'GP0ll0B/Candidate-Brief-for-Google-LLC';
+export const GITHUB_REPO_URL = 'https://github.com/GP0ll0B/Candidate-Brief-for-Google-LLC';
+export const GITHUB_PAGES_URL = 'https://gp0ll0b.github.io/Candidate-Brief-for-Google-LLC/';
 
 export const CANDIDATE_PORTRAIT_URL = `${ASSET_BASE}assets/aistudio/22f38e12233ee70a-gazi_professional_transparent_a3c452d2.png`;
 
