@@ -1,0 +1,6 @@
+{
+  "name": "GPH Executive Dossier",
+  "description": "Operational candidate proposal dashboard presenting Gazi Pollob Hussain for Lead Data Scientist at Google LLC, featuring GPH-NeuroCore curvature telemetry, career impact analytics, real-time visitor tracking, MFA-protected profile management, and PDF dossier export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,36 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root{
+  --blue:#4285F4;
+  --red:#EA4335;
+  --yellow:#FBBC05;
+  --green:#34A853;
+  --ink:#202124;
+  --muted:#5F6368;
+  --line:#DADCE0;
+  --mist:#F8F9FA;
+  --paper:#FFFFFF;
+  --navy:#0F1A2E;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,sans-serif}
+h1,h2,h3,.display{font-family:'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:-.02em}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+a{color:inherit}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.card{border:1px solid var(--line);background:#fff;border-radius:16px;box-shadow:0 1px 2px rgba(60,64,67,.12),0 2px 8px rgba(60,64,67,.08)}
+.chip{border:1px solid var(--line);padding:.5rem .9rem;font-weight:700;font-size:.85rem;background:#fff;cursor:pointer;border-radius:999px;color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.skill-track{height:10px;background:#E8EAED;border-radius:999px;overflow:hidden}
+.skill-fill{height:100%;background:var(--blue);border-radius:999px}
+input,select,textarea{width:100%;border:1px solid var(--line);padding:.85rem 1rem;background:#fff;color:var(--ink);font:inherit;border-radius:10px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+label{font-weight:700;font-size:.9rem}
+.kpi-num{font-size:clamp(1.6rem,3.5vw,2.35rem);line-height:1.05;font-weight:800;letter-spacing:-.03em}
+.section-title{font-size:clamp(1.65rem,3.8vw,2.5rem);line-height:1.05;font-weight:800;letter-spacing:-.03em}
+@media print{ .no-print{display:none!important} }

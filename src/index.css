@@ -1,0 +1,128 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* High-contrast accessible focus ring */
+  *:focus-visible {
+    outline: 2px solid #1d4ed8;
+    outline-offset: 2px;
+  }
+
+  .dark *:focus-visible {
+    outline-color: #60a5fa;
+  }
+}
+
+/* Optional WCAG AAA High-Contrast Mode */
+html.high-contrast {
+  --hc-border: #0f172a;
+}
+
+html.high-contrast body {
+  background-color: #ffffff;
+  color: #020617;
+}
+
+html.high-contrast .hc-surface {
+  background-color: #ffffff;
+  border-color: #0f172a;
+  border-width: 1.5px;
+}
+
+html.high-contrast .hc-muted {
+  color: #1e293b;
+}
+
+html.high-contrast *:focus-visible {
+  outline: 3px solid #020617;
+  outline-offset: 2px;
+}
+
+/* Dark mode optical weight compensation for thin sans */
+html.dark body {
+  letter-spacing: 0.005em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  aside,
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  main {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .lg\:pl-64 {
+    padding-left: 0 !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  main > div > section,
+  .print-page-break {
+    break-after: page;
+    page-break-after: always;
+    box-shadow: none !important;
+  }
+
+  main > div > section:last-of-type {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  article,
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    box-shadow: none !important;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+}

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://gp0ll0b.github.io/GPH-Executive-Dossier/sitemap.xml

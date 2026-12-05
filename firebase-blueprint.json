@@ -1,0 +1,240 @@
+{
+  "entities": {
+    "DossierProfile": {
+      "title": "DossierProfile",
+      "description": "Primary public executive proposal profile for Gazi Pollob Hussain targeting Google LLC Lead Data Scientist.",
+      "type": "object",
+      "properties": {
+        "candidateName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "targetCompany": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "targetRole": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "targetTeam": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "availability": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "headline": { "type": "string", "minLength": 10, "maxLength": 220 },
+        "executiveSummary": { "type": "string", "minLength": 20, "maxLength": 2000 },
+        "coreThesis": { "type": "string", "minLength": 10, "maxLength": 1000 },
+        "architectureVersion": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "candidateName",
+        "targetCompany",
+        "targetRole",
+        "targetTeam",
+        "location",
+        "availability",
+        "headline",
+        "executiveSummary",
+        "coreThesis",
+        "architectureVersion",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "DossierItem": {
+      "title": "DossierItem",
+      "description": "Editable career milestone, project impact record, or leadership achievement.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "enum": ["career", "project", "leadership"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "organization": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "period": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "impactMetric": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "impactValue": { "type": "number" },
+        "summary": { "type": "string", "minLength": 5, "maxLength": 800 },
+        "domain": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "sortOrder": { "type": "number" },
+        "isPublic": { "type": "boolean" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "category",
+        "title",
+        "organization",
+        "period",
+        "impactMetric",
+        "impactValue",
+        "summary",
+        "domain",
+        "sortOrder",
+        "isPublic",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AnalyticsEvent": {
+      "title": "AnalyticsEvent",
+      "description": "Bounded, non-PII visitor engagement and conversion telemetry event.",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventType": {
+          "type": "string",
+          "enum": ["page_view", "section_view", "simulator_run", "code_inspect", "pdf_download", "contact_intent"]
+        },
+        "section": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "deviceType": { "type": "string", "enum": ["desktop", "tablet", "mobile"] },
+        "referrerSource": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "durationSec": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "sessionId",
+        "userId",
+        "eventType",
+        "section",
+        "deviceType",
+        "referrerSource",
+        "label",
+        "durationSec",
+        "createdAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user display and preference metadata (no PII).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "roleTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "organization": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "preferredTheme": { "type": "string", "enum": ["light", "dark", "high-contrast"] },
+        "mfaEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "roleTitle",
+        "organization",
+        "preferredTheme",
+        "mfaEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserSecurity": {
+      "title": "UserSecurity",
+      "description": "Isolated private security & PII record storing email and RFC 6238 TOTP MFA enrollment.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "totpEnabled": { "type": "boolean" },
+        "totpSecret": { "type": "string", "maxLength": 128 },
+        "backupCodeHashes": { "type": "array", "description": "Up to 8 SHA-256 hex hashes of single-use recovery codes." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "email",
+        "totpEnabled",
+        "totpSecret",
+        "backupCodeHashes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RecruiterInquiry": {
+      "title": "RecruiterInquiry",
+      "description": "Interview request or review note submitted by a verified user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "senderEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "organization": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "roleScope": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["new", "reviewed", "scheduled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "senderName",
+        "senderEmail",
+        "organization",
+        "roleScope",
+        "message",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InterviewerFeedback": {
+      "title": "InterviewerFeedback",
+      "description": "Structured Google hiring rubric evaluation, decision signal, and interviewer notes.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "interviewerName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "interviewerEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "overallRating": { "type": "number" },
+        "decision": { "type": "string", "enum": ["none", "shortlisted", "references", "rejected"] },
+        "technicalDepth": { "type": "number" },
+        "problemSolving": { "type": "number" },
+        "leadership": { "type": "number" },
+        "googleyness": { "type": "number" },
+        "notes": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "interviewerName",
+        "interviewerEmail",
+        "overallRating",
+        "decision",
+        "technicalDepth",
+        "problemSolving",
+        "leadership",
+        "googleyness",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/dossier/{docId}": {
+      "schema": { "$ref": "#/entities/DossierProfile" },
+      "description": "Single primary executive proposal document (docId: 'primary')."
+    },
+    "/dossier_items/{itemId}": {
+      "schema": { "$ref": "#/entities/DossierItem" },
+      "description": "Editable career milestones, project impact records, and leadership achievements."
+    },
+    "/analytics_events/{eventId}": {
+      "schema": { "$ref": "#/entities/AnalyticsEvent" },
+      "description": "Real-time visitor engagement and conversion tracking events."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-scoped non-PII profile settings."
+    },
+    "/users/{userId}/private/{secDocId}": {
+      "schema": { "$ref": "#/entities/UserSecurity" },
+      "description": "Split-collection isolated PII & TOTP MFA enrollment state (secDocId: 'security')."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/RecruiterInquiry" },
+      "description": "Verified reviewer/recruiter interview requests."
+    },
+    "/interviewer_feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/InterviewerFeedback" },
+      "description": "Verified interviewer rubric ratings, decision status, and notes."
+    }
+  }
+}

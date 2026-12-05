@@ -1,0 +1,418 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------------------------------------------------------------------------
+    // Pillar 0: Global Safety Net (Default Deny)
+    // -------------------------------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Reusable Hardened Primitives
+    // -------------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'aikovenv@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidEmail(val) {
+      return val is string && val.size() >= 5 && val.size() <= 160 && val.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints (Anti-Update-Gap)
+    // -------------------------------------------------------------------------
+    function isValidDossierProfile(data) {
+      return data.keys().hasAll([
+          'candidateName', 'targetCompany', 'targetRole', 'targetTeam',
+          'location', 'availability', 'headline', 'executiveSummary',
+          'coreThesis', 'architectureVersion', 'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'candidateName', 'targetCompany', 'targetRole', 'targetTeam',
+          'location', 'availability', 'headline', 'executiveSummary',
+          'coreThesis', 'architectureVersion', 'updatedBy', 'updatedAt'
+        ])
+        && isBoundedString(data.candidateName, 2, 100)
+        && isBoundedString(data.targetCompany, 2, 100)
+        && isBoundedString(data.targetRole, 2, 120)
+        && isBoundedString(data.targetTeam, 2, 140)
+        && isBoundedString(data.location, 2, 100)
+        && isBoundedString(data.availability, 2, 80)
+        && isBoundedString(data.headline, 10, 220)
+        && isBoundedString(data.executiveSummary, 20, 2000)
+        && isBoundedString(data.coreThesis, 10, 1000)
+        && isBoundedString(data.architectureVersion, 2, 60)
+        && isValidId(data.updatedBy)
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidDossierItem(data) {
+      return data.keys().hasAll([
+          'category', 'title', 'organization', 'period', 'impactMetric',
+          'impactValue', 'summary', 'domain', 'sortOrder', 'isPublic',
+          'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'category', 'title', 'organization', 'period', 'impactMetric',
+          'impactValue', 'summary', 'domain', 'sortOrder', 'isPublic',
+          'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.category in ['career', 'project', 'leadership']
+        && isBoundedString(data.title, 2, 140)
+        && isBoundedString(data.organization, 2, 120)
+        && isBoundedString(data.period, 2, 60)
+        && isBoundedString(data.impactMetric, 1, 80)
+        && data.impactValue is number
+        && data.impactValue >= -1000000 && data.impactValue <= 1000000000
+        && isBoundedString(data.summary, 5, 800)
+        && isBoundedString(data.domain, 2, 80)
+        && data.sortOrder is number
+        && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.isPublic is bool
+        && isValidId(data.ownerId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAnalyticsEvent(data) {
+      return data.keys().hasAll([
+          'sessionId', 'userId', 'eventType', 'section',
+          'deviceType', 'referrerSource', 'label', 'durationSec', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'sessionId', 'userId', 'eventType', 'section',
+          'deviceType', 'referrerSource', 'label', 'durationSec', 'createdAt'
+        ])
+        && data.sessionId is string
+        && data.sessionId.size() >= 4 && data.sessionId.size() <= 64
+        && data.sessionId.matches('^[a-zA-Z0-9_\\-]+$')
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.eventType in [
+          'page_view', 'section_view', 'simulator_run',
+          'code_inspect', 'pdf_download', 'contact_intent'
+        ]
+        && isBoundedString(data.section, 1, 48)
+        && data.deviceType in ['desktop', 'tablet', 'mobile']
+        && isBoundedString(data.referrerSource, 1, 64)
+        && isBoundedString(data.label, 1, 120)
+        && data.durationSec is number
+        && data.durationSec >= 0 && data.durationSec <= 86400
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'displayName', 'roleTitle', 'organization',
+          'preferredTheme', 'mfaEnabled', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'displayName', 'roleTitle', 'organization',
+          'preferredTheme', 'mfaEnabled', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && isBoundedString(data.displayName, 1, 100)
+        && isBoundedString(data.roleTitle, 1, 120)
+        && isBoundedString(data.organization, 1, 120)
+        && data.preferredTheme in ['light', 'dark', 'high-contrast']
+        && data.mfaEnabled is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBackupHashes(arr) {
+      return arr is list
+        && arr.size() <= 8
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() == 64));
+    }
+
+    function isValidUserSecurity(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'email', 'totpEnabled', 'totpSecret',
+          'backupCodeHashes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'email', 'totpEnabled', 'totpSecret',
+          'backupCodeHashes', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && isValidEmail(data.email)
+        && data.totpEnabled is bool
+        && data.totpSecret is string
+        && data.totpSecret.size() <= 128
+        && isValidBackupHashes(data.backupCodeHashes)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRecruiterInquiry(data) {
+      return data.keys().hasAll([
+          'ownerId', 'senderName', 'senderEmail', 'organization',
+          'roleScope', 'message', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'senderName', 'senderEmail', 'organization',
+          'roleScope', 'message', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && isBoundedString(data.senderName, 2, 100)
+        && isValidEmail(data.senderEmail)
+        && isBoundedString(data.organization, 2, 120)
+        && isBoundedString(data.roleScope, 2, 120)
+        && isBoundedString(data.message, 10, 1500)
+        && data.status in ['new', 'reviewed', 'scheduled']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRubricScore(val) {
+      return val is number && val >= 1 && val <= 5;
+    }
+
+    function isValidInterviewerFeedback(data) {
+      return data.keys().hasAll([
+          'ownerId', 'interviewerName', 'interviewerEmail', 'overallRating',
+          'decision', 'technicalDepth', 'problemSolving', 'leadership',
+          'googleyness', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'interviewerName', 'interviewerEmail', 'overallRating',
+          'decision', 'technicalDepth', 'problemSolving', 'leadership',
+          'googleyness', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && isBoundedString(data.interviewerName, 2, 100)
+        && isValidEmail(data.interviewerEmail)
+        && isValidRubricScore(data.overallRating)
+        && data.decision in ['none', 'shortlisted', 'references', 'rejected']
+        && isValidRubricScore(data.technicalDepth)
+        && isValidRubricScore(data.problemSolving)
+        && isValidRubricScore(data.leadership)
+        && isValidRubricScore(data.googleyness)
+        && isBoundedString(data.notes, 5, 2000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: /admins/{userId} (Out-of-band role registry)
+    // -------------------------------------------------------------------------
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && isVerifiedOwner(userId);
+      allow list, create, update, delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: /dossier/{docId} (Primary Executive Proposal)
+    // -------------------------------------------------------------------------
+    match /dossier/{docId} {
+      allow get: if docId == 'primary';
+      allow list: if false;
+      allow create: if docId == 'primary'
+        && isAdmin()
+        && isValidDossierProfile(incoming());
+      allow update: if docId == 'primary'
+        && isValidDossierProfile(incoming())
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'candidateName', 'targetCompany', 'targetRole', 'targetTeam',
+          'location', 'availability', 'headline', 'executiveSummary',
+          'coreThesis', 'architectureVersion', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: /dossier_items/{itemId} (Career, Projects, Leadership)
+    // -------------------------------------------------------------------------
+    match /dossier_items/{itemId} {
+      allow get: if isValidId(itemId) && (existing().isPublic == true || isAdmin());
+      allow list: if existing().isPublic == true || isAdmin();
+      allow create: if isValidId(itemId)
+        && isValidDossierItem(incoming())
+        && isAdmin()
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(itemId)
+        && isValidDossierItem(incoming())
+        && isAdmin()
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'category', 'title', 'organization', 'period', 'impactMetric',
+          'impactValue', 'summary', 'domain', 'sortOrder', 'isPublic', 'updatedAt'
+        ]);
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: /analytics_events/{eventId} (Real-Time Engagement)
+    // -------------------------------------------------------------------------
+    match /analytics_events/{eventId} {
+      allow get: if isValidId(eventId)
+        && (isAdmin() || (isVerifiedUser() && existing().userId == request.auth.uid));
+      allow list: if isAdmin() || (isVerifiedUser() && existing().userId == request.auth.uid);
+      allow create: if isValidId(eventId)
+        && isVerifiedUser()
+        && isValidAnalyticsEvent(incoming());
+      allow update: if false;
+      allow delete: if isValidId(eventId) && isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: /users/{userId} (Split Collection — Non-PII Profile)
+    // -------------------------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isVerifiedOwner(userId) || isAdmin());
+      allow list: if isAdmin() || (isVerifiedUser() && existing().ownerId == request.auth.uid);
+      allow create: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && isVerifiedOwner(userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'roleTitle', 'organization', 'preferredTheme', 'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'mfaEnabled', 'updatedAt'
+          ])
+        );
+      allow delete: if isValidId(userId) && isVerifiedOwner(userId);
+
+      // Isolated Private Subcollection: PII (email) & RFC 6238 TOTP MFA secrets
+      match /private/{secDocId} {
+        allow get: if secDocId == 'security'
+          && isValidId(userId)
+          && isVerifiedOwner(userId);
+        allow list: if false;
+        allow create: if secDocId == 'security'
+          && isValidId(userId)
+          && isVerifiedOwner(userId)
+          && isValidUserSecurity(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if secDocId == 'security'
+          && isValidId(userId)
+          && isValidUserSecurity(incoming(), userId)
+          && isVerifiedOwner(userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'email', 'totpEnabled', 'totpSecret', 'backupCodeHashes', 'updatedAt'
+          ]);
+        allow delete: if secDocId == 'security'
+          && isValidId(userId)
+          && isVerifiedOwner(userId);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: /inquiries/{inquiryId} (Recruiter Interview Requests)
+    // -------------------------------------------------------------------------
+    match /inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId)
+        && (isAdmin() || (isVerifiedUser() && existing().ownerId == request.auth.uid));
+      allow list: if isAdmin() || (isVerifiedUser() && existing().ownerId == request.auth.uid);
+      allow create: if isValidId(inquiryId)
+        && isVerifiedUser()
+        && isValidRecruiterInquiry(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(inquiryId)
+        && isValidRecruiterInquiry(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isVerifiedOwner(existing().ownerId)
+            && existing().status != 'scheduled'
+            && incoming().status == existing().status
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'message', 'roleScope', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(inquiryId) && isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection: /interviewer_feedback/{feedbackId} (Structured Rubric)
+    // -------------------------------------------------------------------------
+    match /interviewer_feedback/{feedbackId} {
+      allow get: if isValidId(feedbackId)
+        && (isAdmin() || (isVerifiedUser() && existing().ownerId == request.auth.uid));
+      allow list: if isAdmin() || (isVerifiedUser() && existing().ownerId == request.auth.uid);
+      allow create: if isValidId(feedbackId)
+        && isVerifiedUser()
+        && isValidInterviewerFeedback(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(feedbackId)
+        && isValidInterviewerFeedback(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (isAdmin() || isVerifiedOwner(existing().ownerId))
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'overallRating', 'decision', 'technicalDepth', 'problemSolving',
+          'leadership', 'googleyness', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isValidId(feedbackId)
+        && (isAdmin() || (isVerifiedUser() && existing().ownerId == request.auth.uid));
+    }
+  }
+}
