@@ -1,11 +1,21 @@
 {
-  "name": "react-example",
+  "name": "gph-executive-dossier",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "Operational candidate proposal dashboard presenting Gazi Pollob Hussain for Lead Data Scientist & AI Researcher at Google LLC.",
+  "homepage": "https://gp0ll0b.github.io/Candidate-Brief-for-Google-LLC/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GP0ll0B/Candidate-Brief-for-Google-LLC.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
+    "build:pages": "VITE_BASE_PATH=/Candidate-Brief-for-Google-LLC/ vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit"

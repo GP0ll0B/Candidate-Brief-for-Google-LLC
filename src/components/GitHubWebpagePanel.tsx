@@ -346,11 +346,11 @@ export const GitHubWebpagePanel: React.FC<GitHubWebpagePanelProps> = ({ onInspec
         <div className="px-6 py-4 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 space-y-2">
           <p className="font-bold text-slate-950 dark:text-white">
             This repository includes an automated GitHub Pages workflow (
-            <code className="font-mono">.github/workflows/deploy-pages.yml</code>).
+            <code className="font-mono">.github/workflows/static.yml</code>).
           </p>
           <ol className="list-decimal list-inside space-y-1 leading-relaxed">
             <li>
-              Push your synced changes from Google AI Studio to the{' '}
+              Push your changes to the{' '}
               <code className="font-mono">main</code> branch on GitHub.
             </li>
             <li>

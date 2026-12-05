@@ -1,5 +1,7 @@
 # GPH Executive Dossier
 
+[![Deploy static content to Pages](https://github.com/GP0ll0B/Candidate-Brief-for-Google-LLC/actions/workflows/static.yml/badge.svg)](https://github.com/GP0ll0B/Candidate-Brief-for-Google-LLC/actions/workflows/static.yml)
+
 **Operational Candidate Proposal Dashboard — Gazi Pollob Hussain for Lead Data Scientist & AI Researcher at Google LLC**
 
 - **Live Webpage (GitHub Pages):** https://gp0ll0b.github.io/Candidate-Brief-for-Google-LLC/
@@ -46,11 +48,12 @@ Build and type-check:
 ```bash
 npm run lint
 npm run build
+npm run build:pages # GitHub Pages subpath build (/Candidate-Brief-for-Google-LLC/)
 ```
 
 ## Automatic GitHub Pages Deployment
 
-Pushes to `main` (or `master`) automatically build and deploy via `.github/workflows/deploy-pages.yml`, configuring the proper `VITE_BASE_PATH` (`/Candidate-Brief-for-Google-LLC/`), `404.html` SPA fallback, `.nojekyll`, `robots.txt`, and `sitemap.xml`.
+Pushes to `main` (or `master`) automatically build and deploy via `.github/workflows/static.yml`, configuring the proper `VITE_BASE_PATH` (`/Candidate-Brief-for-Google-LLC/`), `404.html` SPA fallback, `.nojekyll`, `robots.txt`, and `sitemap.xml`.
 
 ### One-Time Repository Setup
 1. Open **Settings → Pages** and set **Source** to **GitHub Actions**.
